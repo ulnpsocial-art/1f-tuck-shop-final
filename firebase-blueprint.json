@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "category": {
+      "title": "Category",
+      "description": "Product categories in the tuck shop",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique category identifier" },
+        "name": { "type": "string", "description": "Category display name" },
+        "is_archived": { "type": "boolean", "description": "True if the category is archived" }
+      },
+      "required": ["id", "name", "is_archived"]
+    },
+    "department": {
+      "title": "Department",
+      "description": "Staff departments in the organization",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique department identifier" },
+        "name": { "type": "string", "description": "Department name" }
+      },
+      "required": ["id", "name"]
+    },
+    "product": {
+      "title": "Product",
+      "description": "A food, drink, or snack product for sale",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique product identifier" },
+        "name": { "type": "string", "description": "Product display name" },
+        "category_id": { "type": "string", "description": "Reference to the category" },
+        "price": { "type": "number", "description": "Regular unit price" },
+        "sale_price": { "type": "number", "description": "Temporary sale price if on promotion" },
+        "sale_end_date": { "type": "string", "description": "Date when the promotion ends" },
+        "stock_qty": { "type": "integer", "description": "Current quantity in stock" },
+        "low_stock_threshold": { "type": "integer", "description": "The stock level that triggers a warning" },
+        "image_url": { "type": "string", "description": "Data URL or link of product photo" },
+        "is_active": { "type": "boolean", "description": "True if the product is active for purchase" }
+      },
+      "required": ["id", "name", "category_id", "price", "stock_qty", "low_stock_threshold", "is_active"]
+    },
+    "customer": {
+      "title": "Customer",
+      "description": "A tuck shop customer with credit tab privileges",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier (employee ID)" },
+        "name": { "type": "string", "description": "Full name of the customer" },
+        "department_id": { "type": "string", "description": "Reference to department" },
+        "tab_enabled": { "type": "boolean", "description": "True if tab purchases are allowed" },
+        "credit_limit": { "type": "number", "description": "Max custom tab dollar amount" },
+        "current_balance": { "type": "number", "description": "Current outstanding balanced tab amount" },
+        "passcode_hash": { "type": "string", "description": "SHA-256 hash of the 4-digit PIN" }
+      },
+      "required": ["id", "name", "department_id", "tab_enabled", "credit_limit", "current_balance", "passcode_hash"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "A purchase order transaction record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique purchase order ID" },
+        "order_reference": { "type": "string", "description": "Human-readable reference number (e.g., TS-0001)" },
+        "customer_id": { "type": "string", "description": "Customer reference if paid by tab" },
+        "payment_method": { "type": "string", "enum": ["cash", "tab", "card"] },
+        "total": { "type": "number", "description": "Total checkout value" },
+        "status": { "type": "string", "enum": ["confirmed", "voided"] },
+        "void_reason": { "type": "string" },
+        "voided_at": { "type": "string" },
+        "voided_by": { "type": "string" },
+        "created_at": { "type": "string", "description": "ISO timestamp of creation" }
+      },
+      "required": ["id", "order_reference", "payment_method", "total", "status", "created_at"]
+    },
+    "order_item": {
+      "title": "OrderItem",
+      "description": "Line items linked to an order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique order item identifier" },
+        "order_id": { "type": "string", "description": "Parent order identifier" },
+        "product_id": { "type": "string", "description": "Product purchased key" },
+        "quantity": { "type": "integer", "description": "Quantity checked out" },
+        "unit_price": { "type": "number", "description": "Unit price paid during checkout" }
+      },
+      "required": ["id", "order_id", "product_id", "quantity", "unit_price"]
+    },
+    "tab_payment": {
+      "title": "TabPayment",
+      "description": "A payment made by a customer to reduce their tab balance",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier" },
+        "customer_id": { "type": "string", "description": "Reference to paid customer" },
+        "amount": { "type": "number", "description": "Amount paid" },
+        "processed_by": { "type": "string", "description": "Underwriting user role" },
+        "created_at": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "customer_id", "amount", "processed_by", "created_at"]
+    },
+    "cash_reconciliation": {
+      "title": "CashReconciliation",
+      "description": "A cash register reconciliation entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique reconciliation identifier" },
+        "date": { "type": "string", "description": "Date of reconciliation" },
+        "opening_float": { "type": "number", "description": "Initial register floating cash" },
+        "expected_cash": { "type": "number", "description": "Calculated POS expected cash" },
+        "actual_cash": { "type": "number", "description": "Physically counted general cash" },
+        "variance": { "type": "number", "description": "Discrepancy value" },
+        "created_by": { "type": "string", "description": "Staff identity performing count" },
+        "created_at": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "date", "opening_float", "expected_cash", "actual_cash", "variance", "created_by", "created_at"]
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Tuck Shop general configurations and constraints",
+      "type": "object",
+      "properties": {
+        "shop_name": { "type": "string" },
+        "shop_logo": { "type": "string" },
+        "owner_pin_hash": { "type": "string" },
+        "manager_pin_hash": { "type": "string" },
+        "owner_email": { "type": "string" },
+        "owner_contact": { "type": "string" },
+        "trading_hours": { "type": "string" },
+        "shop_status": { "type": "string", "enum": ["open", "closed"] },
+        "enable_cash": { "type": "boolean" },
+        "enable_tab": { "type": "boolean" },
+        "enable_card": { "type": "boolean" },
+        "vat_rate": { "type": "number" },
+        "vat_number": { "type": "string" },
+        "session_timeout": { "type": "integer" },
+        "low_stock_default": { "type": "integer" },
+        "receipt_footer": { "type": "string" }
+      },
+      "required": [
+        "shop_name",
+        "shop_logo",
+        "owner_pin_hash",
+        "manager_pin_hash",
+        "owner_email",
+        "trading_hours",
+        "shop_status"
+      ]
+    },
+    "security_log": {
+      "title": "SecurityLog",
+      "description": "Trace logging for sensitive admin actions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "event": { "type": "string" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["id", "timestamp", "event"]
+    }
+  },
+  "firestore": {
+    "departments": {
+      "schema": "department",
+      "description": "Staff departments list"
+    },
+    "categories": {
+      "schema": "category",
+      "description": "Product categories"
+    },
+    "products": {
+      "schema": "product",
+      "description": "Products catalog for purchase"
+    },
+    "customers": {
+      "schema": "customer",
+      "description": "Customers accounts with credit limits"
+    },
+    "orders": {
+      "schema": "order",
+      "description": "Executed customer checkout orders"
+    },
+    "order_items": {
+      "schema": "order_item",
+      "description": "Items purchased in orders"
+    },
+    "tab_payments": {
+      "schema": "tab_payment",
+      "description": "Outstanding credit balance payments"
+    },
+    "cash_reconciliations": {
+      "schema": "cash_reconciliation",
+      "description": "Register shift cash balance declarations"
+    },
+    "settings": {
+      "schema": "settings",
+      "description": "Global shop rules and credentials"
+    },
+    "security_logs": {
+      "schema": "security_log",
+      "description": "Audit trails for high-privilege activities"
+    }
+  }
+}

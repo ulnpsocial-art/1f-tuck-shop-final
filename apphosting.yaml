@@ -1,0 +1,7 @@
+# Firebase App Hosting Configuration
+apiVersion: v1beta1
+
+runConfig:
+  environmentVariables:
+    - variable: NODE_ENV
+      value: production

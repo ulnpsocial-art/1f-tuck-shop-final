@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.-]+$');
+    }
+
+    function incoming(req) {
+      return req.resource.data;
+    }
+
+    function existing(res) {
+      return res.data;
+    }
+
+    // DEPARTMENTS
+    match /departments/{deptId} {
+      allow read: if true;
+      allow write: if isValidId(deptId) 
+        && request.resource.data.id is string 
+        && request.resource.data.name is string 
+        && request.resource.data.name.size() <= 100;
+    }
+
+    // CATEGORIES
+    match /categories/{catId} {
+      allow read: if true;
+      allow write: if isValidId(catId)
+        && request.resource.data.id is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.is_archived is bool;
+    }
+
+    // PRODUCTS
+    match /products/{prodId} {
+      allow read: if true;
+      allow write: if isValidId(prodId)
+        && request.resource.data.id is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 150
+        && (request.resource.data.category_id == null || request.resource.data.category_id is string)
+        && request.resource.data.price is number
+        && (request.resource.data.sale_price == null || request.resource.data.sale_price is number)
+        && (request.resource.data.sale_end_date == null || request.resource.data.sale_end_date is string)
+        && request.resource.data.stock_qty is int
+        && request.resource.data.low_stock_threshold is int
+        && (request.resource.data.image_url == null || request.resource.data.image_url is string)
+        && request.resource.data.is_active is bool;
+    }
+
+    // CUSTOMERS
+    match /customers/{custId} {
+      allow read: if true;
+      allow write: if isValidId(custId)
+        && request.resource.data.id is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 150
+        && (request.resource.data.department_id == null || request.resource.data.department_id is string)
+        && request.resource.data.tab_enabled is bool
+        && request.resource.data.credit_limit is number
+        && request.resource.data.current_balance is number
+        && request.resource.data.passcode_hash is string;
+    }
+
+    // ORDERS
+    match /orders/{orderId} {
+      allow read: if true;
+      allow write: if isValidId(orderId)
+        && request.resource.data.id is string
+        && request.resource.data.order_reference is string
+        && (request.resource.data.customer_id == null || request.resource.data.customer_id is string)
+        && request.resource.data.payment_method is string
+        && request.resource.data.total is number
+        && request.resource.data.status is string
+        && request.resource.data.created_at is string;
+    }
+
+    // ORDER ITEMS
+    match /order_items/{itemId} {
+      allow read: if true;
+      allow write: if isValidId(itemId)
+        && request.resource.data.id is string
+        && request.resource.data.order_id is string
+        && (request.resource.data.product_id == null || request.resource.data.product_id is string)
+        && request.resource.data.quantity is int
+        && request.resource.data.unit_price is number;
+    }
+
+    // TAB PAYMENTS
+    match /tab_payments/{paymentId} {
+      allow read: if true;
+      allow write: if isValidId(paymentId)
+        && request.resource.data.id is string
+        && request.resource.data.customer_id is string
+        && request.resource.data.amount is number
+        && request.resource.data.processed_by is string
+        && request.resource.data.created_at is string;
+    }
+
+    // CASH RECONCILIATIONS
+    match /cash_reconciliations/{reconId} {
+      allow read: if true;
+      allow write: if isValidId(reconId)
+        && request.resource.data.id is string
+        && request.resource.data.date is string
+        && request.resource.data.opening_float is number
+        && request.resource.data.expected_cash is number
+        && request.resource.data.actual_cash is number
+        && request.resource.data.variance is number
+        && request.resource.data.created_by is string
+        && request.resource.data.created_at is string;
+    }
+
+    // SETTINGS / CONFIGS
+    match /settings/{settingsId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // SECURITY LOGS
+    match /security_logs/{logId} {
+      allow read: if true;
+      allow write: if isValidId(logId)
+        && request.resource.data.id is string
+        && request.resource.data.timestamp is string
+        && request.resource.data.event is string;
+    }
+  }
+}
